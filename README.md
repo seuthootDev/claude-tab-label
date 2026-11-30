@@ -78,6 +78,10 @@ It can run alongside [claude-gh-guard](https://github.com/seuthootDev/claude-gh-
 
 Only the first line of your latest qualifying prompt is stored, in your home folder, and nothing leaves your machine.
 
+## Contributing
+
+Contributions are always welcome: bug reports, ideas and pull requests alike. For code changes, please make sure `npm test` and `npm run typecheck` pass.
+
 ## License
 
 MIT
