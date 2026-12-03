@@ -54,6 +54,8 @@ The first prompt of a session always counts, so a new tab is labelled right away
 
 Set `CLAUDE_TAB_LABEL_SHOW_DIR=1` to put the project folder in front of the label, e.g. `🟩 api · fix refund rounding test`, so tabs from different repos stay apart. The label is shortened to keep the whole title within 30 characters. The status line is unchanged.
 
+The tab title is cut at 30 characters and the label in the status line at 60. Set `CLAUDE_TAB_LABEL_TITLE_CHARS` and `CLAUDE_TAB_LABEL_STATUS_CHARS` to change them, for example `50` for wide terminals or `20` for a crowded tab bar. Values must be whole numbers of at least 8; anything else keeps the default.
+
 To give a session a fixed name of your own, use Claude Code's built-in `/rename <name>`. It shows up in bold in the status line next to the latest prompt.
 
 ## How it works

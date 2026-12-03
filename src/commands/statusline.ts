@@ -4,6 +4,11 @@ import { loadState, validSessionId } from "../state.ts";
 
 export const STATUS_CHARS = 60;
 
+function statusChars(d: Deps): number {
+  const n = Number(d.env.CLAUDE_TAB_LABEL_STATUS_CHARS);
+  return Number.isInteger(n) && n >= 8 ? n : STATUS_CHARS;
+}
+
 /** Our own line: badge, session name (from /rename or Claude Code's title), and the latest label. */
 export function ourLine(stdin: string, d: Deps, color: boolean): string {
   let input: Record<string, unknown> = {};
@@ -21,7 +26,7 @@ export function ourLine(stdin: string, d: Deps, color: boolean): string {
   const name = typeof input.session_name === "string" ? clean(input.session_name) : "";
   if (name) parts.push(paint(shorten(name, 30), `1;38;5;${ansi}`));
   const label = id ? loadState(d, id)?.label : undefined;
-  if (label) parts.push(paint(`"${shorten(clean(label), STATUS_CHARS)}"`, `38;5;${ansi}`));
+  if (label) parts.push(paint(`"${shorten(clean(label), statusChars(d))}"`, `38;5;${ansi}`));
   return parts.length ? `${tag} ${parts.join(paint(" · ", "2"))}` : tag;
 }
 

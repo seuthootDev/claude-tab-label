@@ -1,6 +1,6 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { runStatusline } from "../src/commands/statusline.ts";
+import { runStatusline, STATUS_CHARS } from "../src/commands/statusline.ts";
 import { badge } from "../src/label.ts";
 import { saveState } from "../src/state.ts";
 import { fakeDeps } from "./helpers.ts";
@@ -78,3 +78,19 @@ test("on Windows the wrapped command runs through Git Bash", () => {
   runStatusline("{}", ["--after", "x"], d);
   assert.equal(cmd, "C:\\Program Files\\Git\\bin\\bash.exe");
 });
+
+test("CLAUDE_TAB_LABEL_STATUS_CHARS changes the label length", () => {
+  const d = fakeDeps({ env: { ...noColor, CLAUDE_TAB_LABEL_STATUS_CHARS: "10" } });
+  saveState(d, "s1", { label: "fix refund rounding" });
+  const out = runStatusline(JSON.stringify({ session_id: "s1" }), [], d);
+  assert.equal(out, `${badge("s1").emoji} "fix refun…"`);
+});
+
+for (const bad of ["abc", "0", "7", "12.5", ""]) {
+  test(`an invalid CLAUDE_TAB_LABEL_STATUS_CHARS (${JSON.stringify(bad)}) falls back to the default`, () => {
+    const d = fakeDeps({ env: { ...noColor, CLAUDE_TAB_LABEL_STATUS_CHARS: bad } });
+    saveState(d, "s1", { label: "x".repeat(100) });
+    const out = runStatusline(JSON.stringify({ session_id: "s1" }), [], d);
+    assert.equal(out, `${badge("s1").emoji} "${"x".repeat(STATUS_CHARS - 1)}…"`);
+  });
+}

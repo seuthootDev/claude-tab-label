@@ -6,14 +6,14 @@ import { loadState, pruneStates, saveState, validSessionId } from "../state.ts";
 export const TITLE_CHARS = 30;
 
 /** OSC 0 sets the tab and window title; Claude Code only accepts it via the `terminalSequence` field. */
-export function titleSequence(sessionId: string, label: string, ascii = false, dir = ""): string {
+export function titleSequence(sessionId: string, label: string, ascii = false, dir = "", max = TITLE_CHARS): string {
   const folder = clean(dir);
-  let text = shorten(clean(label), TITLE_CHARS);
+  let text = shorten(clean(label), max);
   if (folder) {
-    // Keep the whole label part within TITLE_CHARS: the folder plus " · " eats
+    // Keep the whole label part within max characters: the folder plus " · " eats
     // into the label's budget. A folder that leaves no room replaces the label.
-    const budget = TITLE_CHARS - Array.from(folder).length - 3;
-    text = budget > 0 ? `${folder} · ${shorten(clean(label), budget)}` : shorten(folder, TITLE_CHARS);
+    const budget = max - Array.from(folder).length - 3;
+    text = budget > 0 ? `${folder} · ${shorten(clean(label), budget)}` : shorten(folder, max);
   }
   return `\x1b]0;${ascii ? badge(sessionId).ascii : badge(sessionId).emoji} ${text}\x07`;
 }
@@ -21,6 +21,11 @@ export function titleSequence(sessionId: string, label: string, ascii = false, d
 function minChars(d: Deps): number {
   const n = Number(d.env.CLAUDE_TAB_LABEL_MIN_CHARS);
   return Number.isInteger(n) && n >= 0 ? n : DEFAULT_MIN_CHARS;
+}
+
+function titleChars(d: Deps): number {
+  const n = Number(d.env.CLAUDE_TAB_LABEL_TITLE_CHARS);
+  return Number.isInteger(n) && n >= 8 ? n : TITLE_CHARS;
 }
 
 /**
@@ -57,5 +62,6 @@ export function runHook(stdin: string, d: Deps): string {
   const showDir = d.env.CLAUDE_TAB_LABEL_SHOW_DIR === "1";
   const cwd = typeof input.cwd === "string" ? input.cwd : "";
   const dir = showDir && cwd ? path.basename(cwd) : "";
-  return label ? JSON.stringify({ terminalSequence: titleSequence(id, label, d.env.CLAUDE_TAB_LABEL_ASCII === "1", dir) }) : "";
+  const ascii = d.env.CLAUDE_TAB_LABEL_ASCII === "1";
+  return label ? JSON.stringify({ terminalSequence: titleSequence(id, label, ascii, dir, titleChars(d)) }) : "";
 }

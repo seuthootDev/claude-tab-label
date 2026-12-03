@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
 import path from "node:path";
-import { runHook, titleSequence } from "../src/commands/hook.ts";
+import { runHook, TITLE_CHARS, titleSequence } from "../src/commands/hook.ts";
 import { badge } from "../src/label.ts";
 import { loadState, saveState } from "../src/state.ts";
 import { fakeDeps } from "./helpers.ts";
@@ -118,3 +118,28 @@ test("with CLAUDE_TAB_LABEL_SHOW_DIR a long label is shortened within TITLE_CHAR
   assert.ok(s.includes("…"));
   assert.ok(Array.from(s.slice(4, -1)).length <= 32);
 });
+
+test("CLAUDE_TAB_LABEL_TITLE_CHARS changes the title length", () => {
+  const d = fakeDeps({ env: { CLAUDE_TAB_LABEL_TITLE_CHARS: "12" } });
+  const out = runHook(prompt("s1", "fix the refund rounding test"), d);
+  assert.equal(seq(out), `]0;${badge("s1").emoji} fix the ref…`);
+  assert.equal(seq(out), titleSequence("s1", "fix the refund rounding test", false, "", 12));
+});
+
+test("CLAUDE_TAB_LABEL_TITLE_CHARS also bounds the folder and label together", () => {
+  const d = fakeDeps({ env: { CLAUDE_TAB_LABEL_SHOW_DIR: "1", CLAUDE_TAB_LABEL_TITLE_CHARS: "12" } });
+  const out = runHook(
+    JSON.stringify({ hook_event_name: "UserPromptSubmit", session_id: "s1", prompt: "fix the failing test", cwd: "/home/test/api" }),
+    d,
+  );
+  assert.equal(seq(out), `]0;${badge("s1").emoji} api · fix t…`);
+});
+
+for (const bad of ["abc", "0", "7", "12.5", ""]) {
+  test(`an invalid CLAUDE_TAB_LABEL_TITLE_CHARS (${JSON.stringify(bad)}) falls back to the default`, () => {
+    const d = fakeDeps({ env: { CLAUDE_TAB_LABEL_TITLE_CHARS: bad } });
+    const out = runHook(prompt("s1", "x".repeat(100)), d);
+    assert.equal(seq(out), titleSequence("s1", "x".repeat(100)));
+    assert.equal(Array.from(seq(out).slice(4, -1)).length, 2 + TITLE_CHARS);
+  });
+}
