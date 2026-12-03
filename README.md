@@ -45,9 +45,9 @@ The settings file is `$CLAUDE_CONFIG_DIR/settings.json` if that variable is set,
 
 ## What counts as a label
 
-Each prompt you send replaces the label with its first non-empty line, except:
+Each prompt you send replaces the label with its first non-empty line, skipping bare code-fence lines (```` ``` ```` / ```` ```lang ````) and image or paste placeholders (such as `[Image #1]` or `[Pasted text #1 +40 lines]`), except:
 
-- **short replies** under 6 characters, such as `ok`, `yes`, `ㅇㅇ` or `계속해`, which keep the current label
+- **short replies** where the chosen line is under 6 characters, such as `ok`, `yes`, `ㅇㅇ` or `계속해`, which keep the current label
 - **slash commands** such as `/compact`
 
 The first prompt of a session always counts, so a new tab is labelled right away. Change the threshold with `CLAUDE_TAB_LABEL_MIN_CHARS` (for example `4` if you write short Korean or Chinese prompts).
