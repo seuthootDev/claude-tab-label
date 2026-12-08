@@ -1,6 +1,6 @@
 import path from "node:path";
 import type { Deps } from "../deps.ts";
-import { claudeSettingsPath, stateDir } from "../paths.ts";
+import { claudeSettingsPath, sessionsDir, stateDir } from "../paths.ts";
 
 type Json = Record<string, unknown>;
 
@@ -150,6 +150,18 @@ export function recoverOriginal(rest: string): string | null | undefined {
   return posixUnquote(m[1]!.trim()) ?? undefined;
 }
 
+/** Stored prompt labels are no longer needed, even when a wrapped status line keeps the bin. */
+function removeStoredLabels(d: Deps): string[] {
+  d.remove(sessionsDir(d));
+  const lines = [`removed: ${sessionsDir(d)}`];
+  // Keep any remaining installed bin or unrelated files in the state directory.
+  if (d.listDir(stateDir(d)).length === 0) {
+    d.remove(stateDir(d));
+    lines.push(`removed: ${stateDir(d)}`);
+  }
+  return lines;
+}
+
 export function runUninstall(d: Deps, opts: { settings?: string } = {}): string {
   const file = opts.settings ?? claudeSettingsPath(d);
   const loaded = loadSettings(file, d);
@@ -158,7 +170,7 @@ export function runUninstall(d: Deps, opts: { settings?: string } = {}): string 
 
   if (text === null) {
     d.remove(binDir(d));
-    return `no settings file at ${file}; removed installed files`;
+    return [`no settings file at ${file}; removed installed files`, ...removeStoredLabels(d)].join("\n");
   }
 
   if (isObject(json.hooks)) {
@@ -191,5 +203,6 @@ export function runUninstall(d: Deps, opts: { settings?: string } = {}): string 
     d.remove(binDir(d));
     lines.push(`removed: ${binDir(d)}`);
   }
+  lines.push(...removeStoredLabels(d));
   return lines.join("\n");
 }

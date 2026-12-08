@@ -41,7 +41,7 @@ Then restart Claude Code.
 
 The settings file is `$CLAUDE_CONFIG_DIR/settings.json` if that variable is set, else `~/.claude/settings.json`. Use `--settings <path>` to override.
 
-`claude-tab-label uninstall` removes the hooks and restores your original status line.
+`claude-tab-label uninstall` removes the hooks, restores your original status line and deletes the stored session labels. If another tool still wraps our status line, the installed CLI is kept but the stored labels are still deleted. The `~/.claude-tab-label` folder is removed if empty.
 
 ## What counts as a label
 

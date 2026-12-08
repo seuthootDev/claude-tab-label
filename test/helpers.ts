@@ -22,7 +22,8 @@ export function fakeDeps(overrides: Partial<Deps> & { files?: Record<string, str
     mtime: (p) => (files.has(path.normalize(p)) ? (mtimes.get(path.normalize(p)) ?? clock) : null),
     listDir: (p) => {
       const n = path.normalize(p) + path.sep;
-      return [...files.keys()].filter((k) => k.startsWith(n) && !k.slice(n.length).includes(path.sep)).map((k) => k.slice(n.length));
+      // Like readdir, include immediate subdirectories as well as file names.
+      return [...new Set([...files.keys()].filter((k) => k.startsWith(n)).map((k) => k.slice(n.length).split(path.sep)[0]!))];
     },
     remove: (p) => {
       const n = path.normalize(p);
