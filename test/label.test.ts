@@ -12,11 +12,24 @@ test("clean strips control characters and collapses whitespace", () => {
   assert.equal(clean("a\x1b]0;evil\x07b\t\n c\x9b"), "a ]0;evil b c");
 });
 
-test("shorten counts code points, not UTF-16 units", () => {
+test("shorten counts visible characters, not UTF-16 units", () => {
   assert.equal(shorten("🟩🟩🟩🟩", 4), "🟩🟩🟩🟩");
   assert.equal(shorten("🟩🟩🟩🟩🟩", 4), "🟩🟩🟩…");
   assert.equal(shorten("환불 금액 반올림", 5), "환불 금…");
 });
+
+for (const [name, grapheme] of [
+  ["flag", "🇰🇷"],
+  ["family emoji", "👨‍👩‍👧‍👦"],
+  ["skin tone", "👍🏽"],
+  ["combining accent", "e\u0301"],
+  ["decomposed Hangul", "\u1100\u1161"],
+]) {
+  test(`shorten keeps a ${name} intact`, () => {
+    assert.equal(shorten(`ab${grapheme}cd`, 4), `ab${grapheme}…`);
+    assert.equal(shorten(`ab${grapheme}c`, 4), `ab${grapheme}c`);
+  });
+}
 
 test("labelFrom takes the first non-empty line", () => {
   assert.equal(labelFrom("\n\n  fix the refund rounding \nstack trace..."), "fix the refund rounding");
@@ -34,6 +47,14 @@ test("labelFrom honours a custom minimum", () => {
   assert.equal(labelFrom("ok", 0), "ok");
   assert.equal(labelFrom("버그 고쳐", 5), "버그 고쳐");
   assert.equal(labelFrom("버그 고쳐", 6), null);
+});
+
+test("labelFrom counts visible characters toward the minimum", () => {
+  // macOS can deliver Hangul decomposed (NFD): 계속해 is 3 characters but 8 code points.
+  assert.equal(labelFrom("계속해".normalize("NFD")), null);
+  assert.equal(labelFrom("👍🏽👍🏽👍🏽"), null);
+  assert.equal(labelFrom("🇰🇷🇰🇷🇰🇷"), null);
+  assert.equal(labelFrom("환불 금액 반올림".normalize("NFD")), "환불 금액 반올림".normalize("NFD"));
 });
 
 test("labelFrom skips bare code fences and paste placeholders", () => {

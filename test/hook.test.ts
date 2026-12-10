@@ -83,6 +83,11 @@ test("CLAUDE_TAB_LABEL_ASCII=1 uses a text tag instead of the emoji", () => {
   assert.ok(!seq(out).includes(badge("s1").emoji));
 });
 
+test("titleSequence reserves one title character for a flag in the folder name", () => {
+  const out = titleSequence("s1", "abc", false, "🇰🇷", 6);
+  assert.ok(out.endsWith("🇰🇷 · a…\x07"));
+});
+
 test("titleSequence uses the ascii tag when asked", () => {
   const out = titleSequence("s1", "fix refund rounding test", true);
   assert.ok(out.includes(badge("s1").ascii));

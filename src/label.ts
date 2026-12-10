@@ -30,9 +30,19 @@ export function clean(text: string): string {
   return text.replace(/[\u0000-\u001f\u007f-\u009f]/g, " ").replace(/\s+/g, " ").trim();
 }
 
-/** Cut to `max` characters (code points, so emoji and Hangul are never split), with an ellipsis. */
+const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });
+
+function graphemes(text: string): string[] {
+  return Array.from(graphemeSegmenter.segment(text), ({ segment }) => segment);
+}
+
+export function graphemeCount(text: string): number {
+  return graphemes(text).length;
+}
+
+/** Cut to `max` grapheme clusters, reserving one for the ellipsis when truncated. */
 export function shorten(text: string, max: number): string {
-  const chars = Array.from(text);
+  const chars = graphemes(text);
   return chars.length > max ? chars.slice(0, max - 1).join("") + "…" : text;
 }
 
@@ -58,6 +68,6 @@ export function labelFrom(prompt: string, minChars = DEFAULT_MIN_CHARS): string 
       .map(clean)
       .find((l) => l.length > 0 && !isSkippedLine(l)) ?? "";
   if (!first || first.startsWith("/")) return null;
-  if (Array.from(first).length < minChars) return null;
+  if (graphemeCount(first) < minChars) return null;
   return first;
 }

@@ -1,6 +1,6 @@
 import path from "node:path";
 import type { Deps } from "../deps.ts";
-import { badge, clean, DEFAULT_MIN_CHARS, labelFrom, shorten } from "../label.ts";
+import { badge, clean, DEFAULT_MIN_CHARS, graphemeCount, labelFrom, shorten } from "../label.ts";
 import { loadState, pruneStates, saveState, validSessionId } from "../state.ts";
 
 export const TITLE_CHARS = 30;
@@ -12,7 +12,7 @@ export function titleSequence(sessionId: string, label: string, ascii = false, d
   if (folder) {
     // Keep the whole label part within max characters: the folder plus " · " eats
     // into the label's budget. A folder that leaves no room replaces the label.
-    const budget = max - Array.from(folder).length - 3;
+    const budget = max - graphemeCount(folder) - 3;
     text = budget > 0 ? `${folder} · ${shorten(clean(label), budget)}` : shorten(folder, max);
   }
   return `\x1b]0;${ascii ? badge(sessionId).ascii : badge(sessionId).emoji} ${text}\x07`;
