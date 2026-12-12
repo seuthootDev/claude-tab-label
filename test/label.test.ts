@@ -43,7 +43,7 @@ test("labelFrom skips short replies and slash commands", () => {
   assert.equal(labelFrom("   "), null);
 });
 
-for (const prompt of ["/Users/me/a.log what is this", "/etc/hosts check this", "/tmp/"]) {
+for (const prompt of ["/var/log/app.log what is this", "/etc/hosts check this", "/tmp/"]) {
   test(`labelFrom keeps a path-leading prompt: ${prompt}`, () => {
     assert.equal(labelFrom(prompt, 0), prompt);
   });
