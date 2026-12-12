@@ -48,6 +48,7 @@ export function shorten(text: string, max: number): string {
 
 export const DEFAULT_MIN_CHARS = 6;
 
+const SLASH_COMMAND = /^\/[^/\s]+(?:\s|$)/;
 const CODE_FENCE_LINE = /^`{3,}\S*$/;
 const PASTE_PLACEHOLDER_LINE = /^\[(?:Image|Pasted text) #\d+(?: [^\]]+)?\]$/i;
 
@@ -67,7 +68,7 @@ export function labelFrom(prompt: string, minChars = DEFAULT_MIN_CHARS): string 
       .split(/\r?\n/)
       .map(clean)
       .find((l) => l.length > 0 && !isSkippedLine(l)) ?? "";
-  if (!first || first.startsWith("/")) return null;
+  if (!first || SLASH_COMMAND.test(first)) return null;
   if (graphemeCount(first) < minChars) return null;
   return first;
 }
