@@ -44,6 +44,15 @@ test("the first prompt counts even when short", () => {
   assert.deepEqual(loadState(d, "s1"), { label: "hi" });
 });
 
+test("path-leading prompts set the title but slash commands keep it", () => {
+  const d = fakeDeps();
+  assert.equal(seq(runHook(prompt("s1", "/tmp/"), d)), titleSequence("s1", "/tmp/"));
+  const label = "/etc/hosts check this";
+  assert.equal(seq(runHook(prompt("s1", label), d)), titleSequence("s1", label));
+  assert.equal(seq(runHook(prompt("s1", "/review /tmp/log"), d)), titleSequence("s1", label));
+  assert.deepEqual(loadState(d, "s1"), { label });
+});
+
 test("CLAUDE_TAB_LABEL_MIN_CHARS changes the threshold", () => {
   const d = fakeDeps({ env: { CLAUDE_TAB_LABEL_MIN_CHARS: "2" } });
   runHook(prompt("s1", "first task here"), d);
