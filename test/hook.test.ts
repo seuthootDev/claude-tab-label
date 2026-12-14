@@ -60,6 +60,21 @@ test("CLAUDE_TAB_LABEL_MIN_CHARS changes the threshold", () => {
   assert.deepEqual(loadState(d, "s1"), { label: "버그" });
 });
 
+for (const bad of ["", " ", "abc"]) {
+  test(`an empty/invalid CLAUDE_TAB_LABEL_MIN_CHARS (${JSON.stringify(bad)}) keeps the default`, () => {
+    const d = fakeDeps({ env: { CLAUDE_TAB_LABEL_MIN_CHARS: bad } });
+    runHook(prompt("s1", "fix refund rounding test"), d);
+    runHook(prompt("s1", "ok"), d);
+    assert.deepEqual(loadState(d, "s1"), { label: "fix refund rounding test" });
+  });
+}
+test("CLAUDE_TAB_LABEL_MIN_CHARS=0 still lets a short reply replace the label", () => {
+  const d = fakeDeps({ env: { CLAUDE_TAB_LABEL_MIN_CHARS: "0" } });
+  runHook(prompt("s1", "fix refund rounding test"), d);
+  runHook(prompt("s1", "ok"), d);
+  assert.deepEqual(loadState(d, "s1"), { label: "ok" });
+});
+
 test("SessionStart restores the label of a resumed session", () => {
   const d = fakeDeps();
   saveState(d, "s1", { label: "old task" });
