@@ -19,8 +19,8 @@ export function titleSequence(sessionId: string, label: string, ascii = false, d
 }
 
 function minChars(d: Deps): number {
-  const n = Number(d.env.CLAUDE_TAB_LABEL_MIN_CHARS);
-  return Number.isInteger(n) && n >= 0 ? n : DEFAULT_MIN_CHARS;
+  const raw = String(d.env.CLAUDE_TAB_LABEL_MIN_CHARS ?? "").trim();
+  return /^\d+$/.test(raw) ? Number(raw) : DEFAULT_MIN_CHARS;
 }
 
 function titleChars(d: Deps): number {
