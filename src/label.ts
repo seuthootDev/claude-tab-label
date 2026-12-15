@@ -25,9 +25,21 @@ export function badge(sessionId: string): { emoji: string; ascii: string; ansi: 
   return BADGES[hash(sessionId) % BADGES.length]!;
 }
 
-/** Control characters (C0, DEL, C1) would break the escape sequence or the status line; turn them into spaces. */
+/**
+ * Control characters (C0, DEL, C1) would break the escape sequence or the status line; turn them into spaces.
+ * Unicode format characters (Cf: zero-width space, bidi controls, ...) are invisible and `\s` does not
+ * match them, so drop them outright — except ZWNJ (U+200C) and ZWJ (U+200D), which real text and
+ * emoji sequences need, and the tag characters inside a complete emoji tag sequence (subdivision
+ * flags such as the England flag). Stray tag characters elsewhere are dropped like any other invisible text.
+ */
 export function clean(text: string): string {
-  return text.replace(/[\u0000-\u001f\u007f-\u009f]/g, " ").replace(/\s+/g, " ").trim();
+  return text
+    .replace(/(\u{1F3F4}[\u{E0020}-\u{E007E}]+\u{E007F})|\p{Cf}/gu, (ch, flag?: string) =>
+      flag ?? (ch === "\u200c" || ch === "\u200d" ? ch : ""),
+    )
+    .replace(/[\u0000-\u001f\u007f-\u009f]/g, " ")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 const graphemeSegmenter = new Intl.Segmenter(undefined, { granularity: "grapheme" });

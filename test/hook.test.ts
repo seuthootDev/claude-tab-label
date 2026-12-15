@@ -172,3 +172,7 @@ for (const bad of ["abc", "0", "7", "12.5", ""]) {
     assert.equal(Array.from(seq(out).slice(4, -1)).length, 2 + TITLE_CHARS);
   });
 }
+
+test("titleSequence drops a bidi override so the title is not reversed", () => {
+  assert.equal(titleSequence("s1", "\u202efix the refund test"), titleSequence("s1", "fix the refund test"));
+});
